@@ -1,16 +1,21 @@
 package com.hits.personal_agent_harness.core.tools;
 
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+@Component
 public class AgentToolRegistry {
     private final Map<String, AgentTool> tools;
+
     public AgentToolRegistry() {
         this.tools = new HashMap<>();
     }
 
-    public String execute(String toolName, Object args, ToolContext context) {
+    public String execute(String toolName, JsonNode args, ToolContext context) {
         AgentTool tool = findTool(toolName);
         return tool.execute(args, context);
     }

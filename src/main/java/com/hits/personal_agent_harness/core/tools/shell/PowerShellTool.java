@@ -2,11 +2,19 @@ package com.hits.personal_agent_harness.core.tools.shell;
 
 import com.hits.personal_agent_harness.core.tools.AgentTool;
 import com.hits.personal_agent_harness.core.tools.ToolContext;
+import com.hits.personal_agent_harness.core.workspace.WorkspaceService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
+@Component
+@RequiredArgsConstructor
 public class PowerShellTool implements AgentTool {
+    private final WorkspaceService workspaceService;
+
     @Override
     public String toolName() {
-        return "shell.powershell";
+        return "shell.powershell_run";
     }
 
     @Override
@@ -15,7 +23,12 @@ public class PowerShellTool implements AgentTool {
     }
 
     @Override
-    public String execute(Object args, ToolContext context) {
+    public JsonNode parameters() {
+        return null;
+    }
+
+    @Override
+    public String execute(JsonNode args, ToolContext context) {
         return "";
     }
 }
