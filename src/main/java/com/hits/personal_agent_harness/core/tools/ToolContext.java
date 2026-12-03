@@ -1,0 +1,7 @@
+package com.hits.personal_agent_harness.core.tools;
+
+import com.hits.personal_agent_harness.harness.channel.ChannelKind;
+
+import java.util.UUID;
+
+public record ToolContext (UUID userId, UUID conversationId, ChannelKind channel) {}
