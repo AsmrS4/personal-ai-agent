@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hits.personal_agent_harness.core.agent.Message;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public record LlmRequest(
         String model,
@@ -12,6 +14,9 @@ public record LlmRequest(
         @JsonProperty("tool_choice")
         String toolChoice,
         @JsonProperty("max_tokens")
-        Integer maxTokens
+        Integer maxTokens,
+        UUID userId,
+        UUID taskId,
+        Map<String, Object> metadata
 ) {
 }
