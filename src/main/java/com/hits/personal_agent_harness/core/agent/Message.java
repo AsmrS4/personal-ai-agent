@@ -16,4 +16,37 @@ public record Message(
     String toolCallId,
     String name
 ) {
+    public static Message system(String content) {
+        return new Message(
+                MessageRole.SYSTEM,
+                content,
+                null,
+                null,
+                null
+        );
+    }
+
+    public static Message user(String content) {
+        return new Message(
+                MessageRole.USER,
+                content,
+                null,
+                null,
+                null
+        );
+    }
+
+    public static Message tool(
+            String toolCallId,
+            String toolName,
+            String content
+    ) {
+        return new Message(
+                MessageRole.TOOL,
+                content,
+                null,
+                toolCallId,
+                toolName
+        );
+    }
 }
