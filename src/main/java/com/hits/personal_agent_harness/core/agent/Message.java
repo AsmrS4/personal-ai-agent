@@ -36,6 +36,16 @@ public record Message(
         );
     }
 
+    public static Message assistant(String content, List<ToolCall> toolCalls) {
+        return new Message(
+                MessageRole.ASSISTANT,
+                content,
+                toolCalls,
+                null,
+                null
+        );
+    }
+
     public static Message tool(
             String toolCallId,
             String toolName,
