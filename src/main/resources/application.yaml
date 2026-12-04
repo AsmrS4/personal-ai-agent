@@ -1,3 +1,27 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: personal-agent-harness
+
+llm:
+  gateway:
+    base-url: ${LLM_URL}
+    api-key: ${LLM_API_KEY}
+
+agent:
+  default-model: ${AGENT_MODEL:agent-model}
+  max-iterations: ${MAX_ITERATIONS:20}
+  max-tool-calls: ${MAX_TOOL_CALLS:40}
+  max-output-tokens: ${MAX_OUTPUT:4096}
+  max-context-tokens: ${MAX_CONTEXT_TOKENS:40000}
+  context-threshold: ${CONTEXT_THRESHOLD:0.75}
+
+infra:
+  workspace:
+    root: ${WORKSPACE_ROOT:./workspaces}
+
+  telegram:
+    token: ${TELEGRAM_BOT_TOKEN}
+    webhook-secret: ${TELEGRAM_WEBHOOK_SECRET}
