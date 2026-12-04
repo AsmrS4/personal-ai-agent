@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
+import java.util.Map;
+
 @Component
 @RequiredArgsConstructor
 public class ReadFileTool implements AgentTool {
@@ -23,7 +25,7 @@ public class ReadFileTool implements AgentTool {
     }
 
     @Override
-    public JsonNode parameters() {
+    public Map<String, Object> parameters() {
         return null;
     }
 
