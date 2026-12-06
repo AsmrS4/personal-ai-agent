@@ -1,7 +1,7 @@
 package com.hits.personal_agent_harness.core.tools;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public final class ToolSchemas {
     private static final ObjectMapper MAPPER = new ObjectMapper();

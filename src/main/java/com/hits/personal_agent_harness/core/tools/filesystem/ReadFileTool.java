@@ -1,9 +1,10 @@
 package com.hits.personal_agent_harness.core.tools.filesystem;
 
 import com.hits.personal_agent_harness.core.tools.*;
+import com.hits.personal_agent_harness.core.workspace.AgentsMdLoader;
 import com.hits.personal_agent_harness.core.workspace.PathSecurityValidator;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

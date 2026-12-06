@@ -1,16 +1,16 @@
 package com.hits.personal_agent_harness.core.memory;
 
 import com.hits.personal_agent_harness.core.tools.ToolExecutionResult;
-import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
 @Repository
-@RequiredArgsConstructor
 public class ToolExecutionRepository {
     private final JdbcTemplate jdbc;
+
+    public ToolExecutionRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public void save(UUID conversationId, UUID executionId, ToolExecutionResult result) {
         jdbc.update("""

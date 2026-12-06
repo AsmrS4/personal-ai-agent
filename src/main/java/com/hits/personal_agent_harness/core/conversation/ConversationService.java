@@ -5,20 +5,29 @@ import com.hits.personal_agent_harness.core.agent.AgentRequest;
 import com.hits.personal_agent_harness.core.agent.AgentResponse;
 import com.hits.personal_agent_harness.core.memory.ShortTermMemory;
 import com.hits.personal_agent_harness.core.workspace.WorkspaceService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 @Service
-@RequiredArgsConstructor
 public class ConversationService {
     private final AgentLoop agentLoop;
     private final ShortTermMemory memory;
     private final ConversationRepository conversations;
     private final WorkspaceService workspaces;
     private final ConversationLockService locks;
+
+    public ConversationService(AgentLoop agentLoop,
+                               ShortTermMemory memory,
+                               ConversationRepository conversations,
+                               WorkspaceService workspaces,
+                               ConversationLockService locks) {
+        this.agentLoop = agentLoop;
+        this.memory = memory;
+        this.conversations = conversations;
+        this.workspaces = workspaces;
+        this.locks = locks;
+    }
 
     public UUID createConversation(UUID userId, String title) {
         UUID workspaceId = workspaces.getDefaultWorkspaceId(userId);

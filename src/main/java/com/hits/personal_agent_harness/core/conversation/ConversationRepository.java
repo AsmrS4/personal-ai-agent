@@ -1,6 +1,5 @@
 package com.hits.personal_agent_harness.core.conversation;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -9,9 +8,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-@RequiredArgsConstructor
 public class ConversationRepository {
     private final JdbcTemplate jdbc;
+
+    public ConversationRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public UUID create(UUID userId, UUID workspaceId, String title) {
         UUID id = UUID.randomUUID();

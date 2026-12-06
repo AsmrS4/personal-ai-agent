@@ -1,20 +1,21 @@
 package com.hits.personal_agent_harness.configuration.mcp;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hits.personal_agent_harness.core.mcp.McpClientManager;
 import com.hits.personal_agent_harness.core.mcp.McpToolAdapter;
 import com.hits.personal_agent_harness.core.tools.AgentToolRegistry;
 import com.hits.personal_agent_harness.core.tools.ToolDefinition;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 @Configuration
+@Slf4j
+@EnableConfigurationProperties({McpProperties.class})
 public class McpToolProvider {
-    private static final Logger log = LoggerFactory.getLogger(McpToolProvider.class);
 
     @Bean
     ApplicationRunner registerMcpTools(McpProperties properties,

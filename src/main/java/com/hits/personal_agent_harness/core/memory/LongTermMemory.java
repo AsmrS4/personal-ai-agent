@@ -1,6 +1,5 @@
 package com.hits.personal_agent_harness.core.memory;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -8,9 +7,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class LongTermMemory {
     private final JdbcTemplate jdbc;
+
+    public LongTermMemory(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public void save(UUID userId, UUID workspaceId, String category, String content) {
         jdbc.update("""

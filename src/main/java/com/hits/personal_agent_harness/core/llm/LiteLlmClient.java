@@ -1,166 +1,129 @@
 package com.hits.personal_agent_harness.core.llm;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.hits.personal_agent_harness.configuration.llm.LlmPricingProperties;
 import com.hits.personal_agent_harness.configuration.llm.LlmProperties;
-import com.hits.personal_agent_harness.core.agent.Message;
+import com.hits.personal_agent_harness.core.agent.AgentMessage;
 import com.hits.personal_agent_harness.core.tools.ToolCall;
 import com.hits.personal_agent_harness.core.tools.ToolDefinition;
-import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.ObjectMapper;
 
-import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
+@Slf4j
 public class LiteLlmClient implements LlmGatewayClient {
-
     private final RestClient client;
-    private final LlmProperties properties;
-    private final ObjectMapper mapper;
-
-    private final String EMPTY_RESULT = "Получен пустой ответ от LLM";
+    private final LlmPricingProperties pricing;
 
     public LiteLlmClient(
-            RestClient.Builder builder,
+            @Qualifier("liteLlmRestClient") RestClient client,
             LlmProperties properties,
-            ObjectMapper mapper
+            LlmPricingProperties pricing
     ) {
-        this.properties = properties;
-        this.mapper = mapper;
+        this.pricing = pricing;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(java.time.Duration.ofSeconds(20));
+        factory.setReadTimeout(properties.timeout() == null
+                ? java.time.Duration.ofSeconds(120) : properties.timeout());
 
-        this.client = builder
-                .baseUrl(properties.baseUrl())
-                .defaultHeader(
-                        "Authorization",
-                        "Bearer " + properties.apiKey()
-                )
-                .build();
+        if (properties.apiKey() == null || properties.apiKey().isBlank()) {
+            throw new IllegalStateException("API key for LiteLLM is not configured!");
+        }
+
+        this.client = client;
     }
 
     @Override
     public LlmResponse complete(LlmRequest request) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", request.model());
+        body.put("messages", request.messages().stream().map(this::mapMessage).toList());
+        body.put("max_tokens", request.maxTokens());
+        body.put("temperature", 0.2);
 
-        List<Map<String, Object>> messages =
-                request.messages().stream()
-                        .map(this::mapMessage)
-                        .toList();
+        List<Map<String, Object>> tools = request.tools() == null
+                ? List.of()
+                : request.tools().stream()
+                .filter(ToolDefinition::enabled)
+                .map(this::mapTool)
+                .toList();
 
-        List<Map<String, Object>> tools =
-                request.tools().stream()
-                        .filter(ToolDefinition::enabled)
-                        .map(this::mapTool)
-                        .toList();
+        if (!tools.isEmpty()) {
+            body.put("tools", tools);
+            body.put("tool_choice", request.toolChoice() == null ? "auto" : request.toolChoice());
+        }
 
-        ChatRequest body = new ChatRequest(
-                request.model(),
-                messages,
-                tools,
-                request.toolChoice(),
-                request.maxTokens(),
-                request.userId().toString(),
-                Map.of(
-                        "task_id",
-                        request.taskId().toString()
-                )
-        );
+        if (request.userId() != null) {
+            body.put("user", request.userId().toString());
+        }
 
-        ChatResponse response = client.post()
-                .uri("/v1/chat/completions")
-                .body(body)
-                .retrieve()
-                .body(ChatResponse.class);
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("application", "personal-agent");
+        if (request.executionId() != null) {
+            metadata.put("execution_id", request.executionId().toString());
+        }
+        body.put("metadata", metadata);
+        ChatResponse response;
+        try {
+            response = client.post()
+                    .uri("/v1/chat/completions")
+                    .body(body)
+                    .retrieve()
+                    .body(ChatResponse.class);
+        } catch (Exception e) {
+            log.info("Failed process message with: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
 
         if (response == null || response.choices() == null || response.choices().isEmpty()) {
-            throw new IllegalStateException(EMPTY_RESULT);
+            throw new IllegalStateException("LiteLLM returned an empty chat completion");
         }
 
         ChatChoice choice = response.choices().getFirst();
+        ChatMessage message = choice.message();
+        if (message == null) {
+            throw new IllegalStateException("LiteLLM response has no message");
+        }
 
-        Message message = Message.assistant(
-                choice.message().content(),
-                choice.message().toolCalls()
-        );
+        AgentMessage assistant = AgentMessage.assistant(
+                message.content(), message.toolCalls());
 
         ChatUsage usage = response.usage();
-
         LlmUsage mappedUsage = usage == null
                 ? LlmUsage.empty()
-                : new LlmUsage(
-                usage.promptTokens(),
-                usage.completionTokens(),
-                usage.totalTokens(),
-                BigDecimal.ZERO
-        );
+                : new LlmUsage(usage.promptTokens(), usage.completionTokens(),
+                usage.totalTokens(), pricing.estimate(request.model(),
+                usage.promptTokens(), usage.completionTokens()));
 
-        return new LlmResponse(
-                response.id(),
-                response.model(),
-                message,
-                choice.finishReason(),
-                mappedUsage
-        );
+        return new LlmResponse(response.id(), response.model(), assistant,
+                choice.finishReason(), mappedUsage);
     }
 
-    private Map<String, Object> mapMessage(
-            Message message
-    ) {
+    private Map<String, Object> mapMessage(AgentMessage message) {
         Map<String, Object> result = new LinkedHashMap<>();
-
         result.put("role", message.role());
-
-        if (message.content() != null) {
-            result.put("content", message.content());
-        }
-
-        if (message.toolCalls() != null
-                && !message.toolCalls().isEmpty()) {
+        if (message.content() != null) result.put("content", message.content());
+        if (message.toolCalls() != null && !message.toolCalls().isEmpty()) {
             result.put("tool_calls", message.toolCalls());
         }
-
-        if (message.toolCallId() != null) {
-            result.put("tool_call_id", message.toolCallId());
-        }
-
-        if (message.name() != null) {
-            result.put("name", message.name());
-        }
-
+        if (message.toolCallId() != null) result.put("tool_call_id", message.toolCallId());
+        if (message.name() != null) result.put("name", message.name());
         return result;
     }
 
-    private Map<String, Object> mapTool(
-            ToolDefinition tool
-    ) {
-        return Map.of(
-                "type", "function",
-                "function", Map.of(
-                        "name", tool.name(),
-                        "description", tool.description(),
-                        "parameters", tool.parameters()
-                )
-        );
+    private Map<String, Object> mapTool(ToolDefinition definition) {
+        return Map.of("type", "function", "function", Map.of(
+                "name", definition.name(),
+                "description", definition.description(),
+                "parameters", definition.parameters()));
     }
-
-    public record ChatRequest(
-            String model,
-            List<Map<String, Object>> messages,
-            List<Map<String, Object>> tools,
-
-            @JsonProperty("tool_choice")
-            String toolChoice,
-
-            @JsonProperty("max_tokens")
-            Integer maxTokens,
-
-            String user,
-
-            Map<String, Object> metadata
-    ) {}
 
     public record ChatResponse(
             String id,
@@ -171,27 +134,18 @@ public class LiteLlmClient implements LlmGatewayClient {
 
     public record ChatChoice(
             ChatMessage message,
-
-            @JsonProperty("finish_reason")
-            String finishReason
+            @JsonProperty("finish_reason") String finishReason
     ) {}
 
     public record ChatMessage(
             String role,
             String content,
-
-            @JsonProperty("tool_calls")
-            List<ToolCall> toolCalls
+            @JsonProperty("tool_calls") List<ToolCall> toolCalls
     ) {}
 
     public record ChatUsage(
-            @JsonProperty("prompt_tokens")
-            long promptTokens,
-
-            @JsonProperty("completion_tokens")
-            long completionTokens,
-
-            @JsonProperty("total_tokens")
-            long totalTokens
+            @JsonProperty("prompt_tokens") long promptTokens,
+            @JsonProperty("completion_tokens") long completionTokens,
+            @JsonProperty("total_tokens") long totalTokens
     ) {}
 }

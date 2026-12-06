@@ -5,7 +5,7 @@ import com.hits.personal_agent_harness.core.workspace.DirectoryTreeReader;
 import com.hits.personal_agent_harness.core.workspace.PathSecurityValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 @Component
 @RequiredArgsConstructor

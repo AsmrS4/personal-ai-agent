@@ -3,7 +3,7 @@ package com.hits.personal_agent_harness.core.skills;
 import com.hits.personal_agent_harness.core.tools.*;
 import com.hits.personal_agent_harness.core.workspace.AgentsMdLoader;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 @Component
 public class LoadInstructionsTool implements AgentTool {

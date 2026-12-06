@@ -1,14 +1,15 @@
 package com.hits.personal_agent_harness.core.memory;
 
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.hits.personal_agent_harness.core.tools.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
 
 @Component
-@RequiredArgsConstructor
 public class RememberTool implements AgentTool {
     private final MemoryService memory;
+
+    public RememberTool(MemoryService memory) { this.memory = memory; }
 
     @Override
     public ToolDefinition definition() { return ToolSchemas.remember(); }

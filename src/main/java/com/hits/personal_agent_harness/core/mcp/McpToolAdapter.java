@@ -1,12 +1,13 @@
 package com.hits.personal_agent_harness.core.mcp;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.hits.personal_agent_harness.core.tools.AgentTool;
 import com.hits.personal_agent_harness.core.tools.ToolContext;
 import com.hits.personal_agent_harness.core.tools.ToolDefinition;
 import com.hits.personal_agent_harness.core.tools.ToolResult;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 

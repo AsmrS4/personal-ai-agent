@@ -4,11 +4,10 @@ import com.hits.personal_agent_harness.core.tools.*;
 import com.hits.personal_agent_harness.core.workspace.PathSecurityValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.nio.file.*;
 
-//TODO:строка 25(переписать)
 @Component
 @RequiredArgsConstructor
 public class WriteFileTool implements AgentTool {
