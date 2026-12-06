@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HIT's AI-agent</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body th:attr="data-conversation-id=${conversationId}">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">HIT's AI-агент</div>
+        <p class="muted">Персональный AI-агент для работы с проектами</p>
+        <button id="newConversation" class="secondary">Новый диалог</button>
+        <div class="section-title">Диалоги</div>
+        <ul id="conversationList">
+            <li th:each="conversation : ${conversations}">
+                <a th:href="@{/(conversationId=${conversation.id})}"
+                   th:text="${conversation.title}">Диалог</a>
+            </li>
+        </ul>
+        <div class="section-title">Расходы</div>
+        <a href="/usage.html">Статистика API</a>
+    </aside>
+
+    <main class="chat">
+        <header>
+            <div>
+                <h1>HIT's AI-агент</h1>
+            </div>
+            <span id="status" class="status">Готов</span>
+        </header>
+
+        <div id="chat-container"
+             th:attr="data-conversation-id=${conversationId}">
+        </div>
+
+        <section id="messages" class="messages">
+            <div class="assistant-message">
+                Привет! Я HIT's AI-агент. Могу изучать проекты, читать и изменять файлы,
+                использовать MCP и выполнять PowerShell в песочнице.
+            </div>
+        </section>
+
+        <footer>
+            <textarea id="messageInput" rows="3"
+                      placeholder="Напишите сообщение... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+            <button id="sendButton">Отправить</button>
+        </footer>
+    </main>
+</div>
+<script src="/js/chat.js"></script>
+</body>
+</html>
