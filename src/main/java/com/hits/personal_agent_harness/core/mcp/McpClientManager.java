@@ -22,6 +22,28 @@ public class McpClientManager {
         this.mapper = mapper;
     }
 
+    public JsonNode connect(String serverId, String url, String bearerToken) {
+        RestClient.Builder clientBuilder = RestClient.builder().baseUrl(url);
+        if (bearerToken != null && !bearerToken.isBlank()) {
+            clientBuilder.defaultHeader("Authorization", "Bearer " + bearerToken);
+        }
+        RestClient client = clientBuilder.build();
+        Session session = new Session(client);
+        ObjectNode params = mapper.createObjectNode();
+        params.put("protocolVersion", "2025-11-25");
+        params.set("capabilities", mapper.createObjectNode());
+        ObjectNode clientInfo = mapper.createObjectNode();
+        clientInfo.put("name", "personal-agent");
+        clientInfo.put("version", "1.0.0");
+        params.set("clientInfo", clientInfo);
+        JsonNode init = request(session, "initialize", params);
+        session.initialized = true;
+        sessions.put(serverId, session);
+        notification(session, "notifications/initialized", mapper.createObjectNode());
+        return init;
+    }
+
+
     public JsonNode request(String serverId, String method, JsonNode params) {
         Session session = sessions.get(serverId);
         if (session == null) throw new IllegalStateException("MCP server is not connected: " + serverId);

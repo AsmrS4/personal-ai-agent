@@ -4,34 +4,40 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class AgentToolRegistry {
-    private final Map<String, AgentTool> tools;
+    private final Map<String, AgentTool> tools = new ConcurrentHashMap<>();
 
-    public AgentToolRegistry() {
-        this.tools = new HashMap<>();
+    public AgentToolRegistry (List<AgentTool> initialTools) {
+        initialTools.forEach(this::register);
     }
 
-    public String execute(String toolName, JsonNode args, ToolContext context) {
-        AgentTool tool = findTool(toolName);
-        return tool.execute(args, context);
+    public void register(AgentTool tool) {
+        String name = tool.definition().name();
+        AgentTool old = tools.putIfAbsent(name, tool);
+        if (old != null) {
+            throw new IllegalStateException("Duplicate tool name: " + name);
+        }
     }
 
-    public void addAgentTool(AgentTool agentTool) {
-        this.tools.put(agentTool.toolName(), agentTool);
-    }
-
-    public AgentTool getAgentTool(String toolName) {
-        return findTool(toolName);
-    }
-
-    private AgentTool findTool(String toolName) {
-        AgentTool tool = tools.get(toolName);
-        if(tool == null) throw new NoSuchElementException("Unknown tool: " + toolName);
-
+    public AgentTool get(String name) {
+        AgentTool tool = tools.get(name);
+        if (tool == null) {
+            throw new IllegalArgumentException("Unknown tool: " + name);
+        }
         return tool;
+    }
+
+    public List<ToolDefinition> getDefinitions() {
+        return tools.values().stream()
+                .map(AgentTool::definition)
+                .filter(ToolDefinition::enabled)
+                .sorted(java.util.Comparator.comparing(ToolDefinition::name))
+                .toList();
     }
 }
