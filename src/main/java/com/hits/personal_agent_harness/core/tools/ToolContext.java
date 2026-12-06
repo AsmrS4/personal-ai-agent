@@ -1,6 +1,6 @@
 package com.hits.personal_agent_harness.core.tools;
 
-import com.hits.personal_agent_harness.harness.channel.ChannelKind;
+import com.hits.personal_agent_harness.core.channel.ChannelKind;
 
 import java.nio.file.Path;
 import java.util.UUID;

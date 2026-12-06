@@ -8,13 +8,7 @@ public record LlmUsage(
         long totalTokens,
         BigDecimal estimatedCost
 ) {
-
     public static LlmUsage empty() {
-        return new LlmUsage(
-                0,
-                0,
-                0,
-                BigDecimal.ZERO
-        );
+        return new LlmUsage(0, 0, 0, null);
     }
 }
