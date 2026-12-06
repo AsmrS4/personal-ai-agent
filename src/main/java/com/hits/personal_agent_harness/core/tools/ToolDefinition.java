@@ -1,6 +1,6 @@
 package com.hits.personal_agent_harness.core.tools;
 
-import tools.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonNode;
 
 public record ToolDefinition(
         String name,
@@ -8,3 +8,4 @@ public record ToolDefinition(
         JsonNode parameters,
         boolean enabled
 ) {}
+
