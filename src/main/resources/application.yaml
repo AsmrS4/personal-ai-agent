@@ -18,6 +18,9 @@ agent:
   max-context-tokens: ${MAX_CONTEXT_TOKENS:40000}
   context-threshold: ${CONTEXT_THRESHOLD:0.75}
 
+memory:
+  retrieval-limit: 5
+
 infra:
   workspace:
     root: ${WORKSPACE_ROOT:./workspaces}
