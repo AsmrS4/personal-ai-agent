@@ -1,20 +1,9 @@
 package com.hits.personal_agent_harness.core.workspace;
 
-import org.springframework.stereotype.Component;
+import java.nio.file.Path;
+import java.util.UUID;
 
-import java.util.List;
-
-@Component
-public class WorkspaceService {
-    public String readFile(){
-        return null;
-    }
-
-    public void writeFile() {}
-
-    public void editFile() {}
-
-    public List<String> listDir() {
-        return null;
-    }
+public interface WorkspaceService {
+    Path getRoot(UUID userId, UUID workspaceId);
+    UUID getDefaultWorkspaceId(UUID userId);
 }
