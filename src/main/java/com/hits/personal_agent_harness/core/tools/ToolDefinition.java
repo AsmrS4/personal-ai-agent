@@ -6,6 +6,5 @@ public record ToolDefinition(
         String name,
         String description,
         JsonNode parameters,
-        boolean enabled,
-        boolean requiresApproval
+        boolean enabled
 ) {}
