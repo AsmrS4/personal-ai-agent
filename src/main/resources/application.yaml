@@ -18,6 +18,17 @@ agent:
   max-context-tokens: ${MAX_CONTEXT_TOKENS:40000}
   context-threshold: ${CONTEXT_THRESHOLD:0.75}
 
+executions:
+  success:
+  failed:
+
+tools:
+  executions:
+
+user:
+  user-id: 00000000-0000-0000-0000-000000000001
+  username: demo
+
 memory:
   retrieval-limit: 5
 
