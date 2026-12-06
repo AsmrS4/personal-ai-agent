@@ -8,14 +8,13 @@ import java.util.List;
 
 @Data
 public class ExecutionRegistry {
-    private final List<Message> messages = new ArrayList<>();
+    private final List<AgentMessage> messages = new ArrayList<>();
     private final List<ToolExecutionResult> results = new ArrayList<>();
 
     public void addToolExecution(ToolExecutionResult result) {
         this.results.add(result);
     }
-
-    public void addMessage(Message message) {
+    public void addMessage(AgentMessage message) {
         this.messages.add(message);
     }
 }
